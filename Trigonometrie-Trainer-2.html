@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Trigonometrie – Lerntrainer</title>
+<style>
+  :root{
+    --bg: linear-gradient(160deg, #faf8f4 0%, #f0ece3 100%);
+    --card:#ffffff;
+    --border:#e8e4de;
+    --text:#1a1a1a;
+    --muted:#8a857d;
+    --ok:#1d4e7a;        /* korrekt = blau (kein grün) */
+    --ok-bg:#e9f1f9;
+    --err:#b44a2f;
+    --err-bg:#fbeae5;
+    --blue:#2a4a6e;
+    --blue-bg:#eef3fa;
+    --warn:#b07d0a;
+    --warn-bg:#fffaed;
+    --accent:#b44a2f;    /* formelrand */
+    --sel:#f1ece2;
+    --sel-bd:#c3b49a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);min-height:100vh;color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%;}
+  .container{max-width:620px;margin:0 auto;padding:20px 16px 80px;}
+
+  .btn{border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:.95em;transition:all .15s;font-family:inherit;}
+  .btn-primary{background:var(--blue);color:#fff;padding:12px 28px;}
+  .btn-primary:disabled{background:#cfc9c0;cursor:default;}
+  .btn-full{width:100%;padding:14px;border-radius:12px;font-size:1.02em;box-shadow:0 3px 10px rgba(0,0,0,.1);}
+  .btn-outline{background:#fff;color:var(--text);border:1.5px solid #d0ccc6;padding:13px;}
+
+  /* MENU */
+  .menu-header{text-align:center;padding:26px 16px 16px;}
+  .menu-eyebrow{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  .menu-header h1{font-size:1.6em;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em;}
+  .menu-header p{color:#9a948b;font-size:.86em;}
+  .topic-list{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  .topic-btn{display:flex;align-items:center;gap:14px;padding:16px 16px;background:#fff;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;text-align:left;transition:all .12s;box-shadow:0 1px 3px rgba(0,0,0,.04);font-family:inherit;color:var(--text);width:100%;}
+  .topic-btn:active{transform:scale(.985);}
+  .topic-btn.exam{background:linear-gradient(135deg,#1c2c45,#2a4a6e);color:#fff;border:none;box-shadow:0 5px 18px rgba(28,44,69,.22);}
+  .topic-num{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.92em;background:var(--blue-bg);color:var(--blue);}
+  .topic-btn.exam .topic-num{background:rgba(255,255,255,.14);color:#fff;}
+  .topic-txt{display:flex;flex-direction:column;min-width:0;}
+  .topic-label{display:block;font-weight:700;font-size:.97em;line-height:1.25;}
+  .topic-desc{display:block;font-size:.8em;opacity:.62;margin-top:4px;line-height:1.4;}
+  .topic-btn.exam .topic-desc{opacity:.8;}
+  .topic-arrow{opacity:.3;font-size:1.3em;margin-left:auto;}
+  .tip-box{margin-top:16px;padding:14px 16px;background:#fffcf4;border-radius:10px;border:1px solid #ede8df;font-size:.84em;color:#897f70;line-height:1.65;}
+  .tip-box b{color:#6a6055;}
+
+  /* THEORY */
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .topbar .title{font-weight:800;font-size:1.06em;line-height:1.2;}
+  .theory-card{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 2px 14px rgba(0,0,0,.04);margin-bottom:14px;}
+  .theory-section{margin-bottom:16px;}
+  .theory-section:last-child{margin-bottom:0;}
+  .theory-label{font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#aaa49a;margin-bottom:5px;}
+  .formula-box{background:#fdf5e8;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 14px;font-size:1em;font-weight:600;margin:6px 0;line-height:1.8;font-family:'Segoe UI',monospace;}
+  .rule-box{background:var(--blue-bg);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:11px 14px;font-size:.93em;line-height:1.65;margin:6px 0;}
+  .example-box{background:#fafafa;border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:.9em;line-height:1.8;margin:6px 0;}
+  .example-box .ex-label{font-weight:700;color:var(--blue);margin-bottom:4px;font-size:.86em;}
+  .warn-box{background:var(--warn-bg);border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:11px 14px;font-size:.9em;line-height:1.6;margin:6px 0;}
+  .warn-box b{color:var(--warn);}
+  .casio-box{background:var(--blue-bg);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:11px 14px;font-size:.86em;line-height:1.7;margin:6px 0;font-family:monospace;}
+  .fig{display:block;margin:14px auto 2px;max-width:100%;height:auto;}
+  .figcap{text-align:center;color:var(--muted);font-size:.78em;line-height:1.55;margin:0 6px 10px;}
+  svg text{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+  .hl{color:var(--ok);font-weight:700;}
+  .red{color:var(--accent);font-weight:700;}
+  sup{font-size:.7em;}
+
+  /* QUIZ */
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+  .quiz-back{background:none;border:none;font-size:1.4em;cursor:pointer;padding:2px 8px;color:var(--muted);line-height:1;}
+  .quiz-info{text-align:center;}
+  .quiz-topic{font-weight:800;font-size:.86em;}
+  .quiz-progress-text{font-size:.75em;color:#aaa49a;}
+  .quiz-score{background:#efeae2;padding:5px 12px;border-radius:16px;font-size:.82em;font-weight:700;color:#776f64;}
+  .stufe-tag{display:inline-block;font-size:.68em;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 9px;border-radius:20px;margin-bottom:10px;background:var(--blue-bg);color:var(--blue);}
+  .stufe-tag.s2{background:#f3eee3;color:#8a6d2a;}
+  .stufe-tag.s3{background:var(--err-bg);color:var(--err);}
+  .progress-bar{height:5px;background:#e8e4de;border-radius:3px;margin-bottom:18px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:3px;transition:width .3s;background:var(--blue);}
+  .q-card{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 2px 14px rgba(0,0,0,.04);}
+  .q-text{font-size:1.04em;font-weight:600;margin-bottom:16px;line-height:1.55;}
+  .q-text .qhint{display:block;font-weight:400;font-size:.85em;color:var(--muted);margin-top:6px;}
+  .mc-opts{display:flex;flex-direction:column;gap:8px;}
+  .mc-opt{padding:12px 15px;text-align:left;border:2px solid #d4cfc7;border-radius:11px;background:#fff;color:var(--text);font-size:.96em;cursor:pointer;font-weight:400;transition:all .15s;font-family:inherit;width:100%;}
+  .mc-opt.selected{background:var(--sel);border-color:var(--sel-bd);font-weight:700;}
+  .mc-opt.correct{background:var(--ok-bg);border-color:var(--ok);color:#143a5e;font-weight:700;}
+  .mc-opt.wrong{background:var(--err-bg);border-color:var(--err);color:#8a2f1c;}
+  .mc-opt:disabled{cursor:default;}
+  .mc-letter{font-weight:800;margin-right:9px;opacity:.4;}
+  .calc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .calc-input{padding:12px 14px;border:2px solid #d4cfc7;border-radius:11px;font-size:1.15em;font-family:monospace;width:150px;font-weight:700;outline:none;-webkit-appearance:none;}
+  .calc-input:focus{border-color:var(--blue);}
+  .calc-input.correct{border-color:var(--ok);background:var(--ok-bg);}
+  .calc-input.wrong{border-color:var(--err);background:var(--err-bg);}
+  .calc-unit{font-weight:700;color:var(--muted);}
+  .feedback{margin-top:14px;padding:14px 16px;border-radius:10px;border-left:4px solid;}
+  .feedback.ok{background:var(--ok-bg);border-color:var(--ok);}
+  .feedback.err{background:var(--err-bg);border-color:var(--err);}
+  .feedback strong{display:block;margin-bottom:4px;font-size:.98em;}
+  .feedback .expl{font-size:.92em;line-height:1.65;margin-top:6px;}
+  .feedback .expl b{color:inherit;}
+
+  /* RESULT */
+  .result-card{text-align:center;padding:30px 20px;background:#fff;border-radius:18px;box-shadow:0 2px 20px rgba(0,0,0,.05);}
+  .result-grade-num{font-size:3.4em;font-weight:800;line-height:1;}
+  .result-grade-word{font-size:1.05em;font-weight:700;margin-top:2px;}
+  .result-pts{font-size:1.4em;font-weight:800;margin-top:14px;}
+  .result-sub{color:var(--muted);font-size:.92em;margin-top:2px;}
+  .result-bar{margin-top:18px;height:10px;background:#efeae2;border-radius:5px;overflow:hidden;}
+  .result-bar-fill{height:100%;border-radius:5px;transition:width .8s;}
+  .result-dots{display:flex;gap:6px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+  .result-dot{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78em;}
+  .result-dot.ok{background:var(--ok-bg);color:var(--ok);}
+  .result-dot.err{background:var(--err-bg);color:var(--err);}
+  .weak-box{margin-top:16px;text-align:left;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 2px 14px rgba(0,0,0,.04);}
+  .weak-box h3{font-size:.82em;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:8px;}
+  .weak-box ul{list-style:none;}
+  .weak-box li{font-size:.9em;padding:5px 0;border-bottom:1px solid #f0ece4;}
+  .weak-box li:last-child{border-bottom:none;}
+  .weak-box li b{color:var(--err);}
+  .weak-good{font-size:.92em;color:var(--ok);font-weight:700;}
+  .scale-box{margin-top:14px;background:#fffcf4;border:1px solid #ede8df;border-radius:10px;padding:12px 14px;font-size:.82em;color:#897f70;line-height:1.7;}
+  .result-btns{display:flex;gap:8px;margin-top:18px;}
+  .result-btns .btn{flex:1;padding:13px;}
+
+  @media(max-width:400px){
+    .container{padding:14px 10px 60px;}
+    .q-card,.theory-card{padding:16px 14px;}
+    .calc-input{width:130px;}
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+/* ════════════════════════════════════════════════
+   THEORIE
+   ════════════════════════════════════════════════ */
+/* ── Veranschaulichungen (Eckpunkte & Winkelbögen exakt berechnet) ── */
+const SVG_TRIANGLE = `<svg class="fig" viewBox="0 0 300 212" width="300" role="img" aria-label="Rechtwinkliges Dreieck mit Hypotenuse, Gegenkathete und Ankathete">
+<polygon points="30,175 260,175 260,45" fill="#eef3fa" stroke="#2a4a6e" stroke-width="2.2"/>
+<path d="M243,175 L243,158 L260,158" fill="none" stroke="#2a4a6e" stroke-width="1.6"/>
+<path d="M64,175 A34,34 0 0,0 59.6,158.27" fill="none" stroke="#b07d0a" stroke-width="2.6"/>
+<text x="70" y="166" font-size="16" fill="#b07d0a" font-weight="700">α</text>
+<text x="145" y="196" font-size="13" fill="#2a4a6e" font-weight="700" text-anchor="middle">Ankathete (AK)</text>
+<text x="280" y="110" font-size="13" fill="#2a4a6e" font-weight="700" text-anchor="middle" transform="rotate(90 280 110)">Gegenkathete (GK)</text>
+<text x="143" y="101" font-size="13" fill="#b44a2f" font-weight="700" text-anchor="middle" transform="rotate(-29.48 143 101)">Hypotenuse (HY)</text>
+</svg>`;
+
+const SVG_INVERSE = `<svg class="fig" viewBox="0 0 320 168" width="320" role="img" aria-label="sin wandelt einen Winkel in eine Zahl, arcsin wandelt die Zahl zurueck in den Winkel">
+<text x="14" y="15" font-size="11" fill="#8a857d">vorwärts</text>
+<rect x="14" y="22" width="120" height="40" rx="9" fill="#eef3fa" stroke="#2a4a6e" stroke-width="2"/>
+<text x="74" y="47" font-size="14" fill="#2a4a6e" font-weight="700" text-anchor="middle">Winkel 30°</text>
+<line x1="138" y1="42" x2="194" y2="42" stroke="#2a4a6e" stroke-width="2"/>
+<polygon points="196,42 188,37 188,47" fill="#2a4a6e"/>
+<text x="166" y="34" font-size="13" fill="#2a4a6e" font-weight="700" text-anchor="middle">sin</text>
+<rect x="200" y="22" width="106" height="40" rx="9" fill="#ffffff" stroke="#2a4a6e" stroke-width="2"/>
+<text x="253" y="47" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">Zahl 0,5</text>
+<text x="14" y="93" font-size="11" fill="#8a857d">rückwärts (Umkehrung)</text>
+<rect x="14" y="100" width="106" height="40" rx="9" fill="#ffffff" stroke="#b44a2f" stroke-width="2"/>
+<text x="67" y="125" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">Zahl 0,5</text>
+<line x1="124" y1="120" x2="182" y2="120" stroke="#b44a2f" stroke-width="2"/>
+<polygon points="184,120 176,115 176,125" fill="#b44a2f"/>
+<text x="153" y="112" font-size="13" fill="#b44a2f" font-weight="700" text-anchor="middle">arcsin</text>
+<rect x="186" y="100" width="120" height="40" rx="9" fill="#fbeae5" stroke="#b44a2f" stroke-width="2"/>
+<text x="246" y="125" font-size="14" fill="#8a2f1c" font-weight="700" text-anchor="middle">Winkel 30°</text>
+</svg>`;
+
+const SVG_SLOPE = `<svg class="fig" viewBox="0 0 300 212" width="300" role="img" aria-label="Steigungsdreieck mit Strecke, Hoehe und horizontaler Entfernung">
+<polygon points="30,175 260,175 260,45" fill="#fdf5e8" stroke="#2a4a6e" stroke-width="2.2"/>
+<path d="M243,175 L243,158 L260,158" fill="none" stroke="#2a4a6e" stroke-width="1.6"/>
+<path d="M64,175 A34,34 0 0,0 59.6,158.27" fill="none" stroke="#b07d0a" stroke-width="2.6"/>
+<text x="70" y="166" font-size="16" fill="#b07d0a" font-weight="700">α</text>
+<line x1="32" y1="181" x2="46" y2="181" stroke="#c3b49a" stroke-width="1.4"/>
+<line x1="62" y1="181" x2="76" y2="181" stroke="#c3b49a" stroke-width="1.4"/>
+<line x1="92" y1="181" x2="106" y2="181" stroke="#c3b49a" stroke-width="1.4"/>
+<text x="140" y="197" font-size="12" fill="#2a4a6e" font-weight="700" text-anchor="middle">horizontale Entfernung (AK)</text>
+<text x="280" y="110" font-size="12" fill="#2a4a6e" font-weight="700" text-anchor="middle" transform="rotate(90 280 110)">Höhe (GK)</text>
+<text x="142" y="101" font-size="12" fill="#b44a2f" font-weight="700" text-anchor="middle" transform="rotate(-29.48 142 101)">Strecke s (HY)</text>
+</svg>`;
+
+const SVG_ELEV = `<svg class="fig" viewBox="0 0 330 200" width="330" role="img" aria-label="Hoehenwinkel nach oben und Tiefenwinkel nach unten, jeweils zur Horizontalen gemessen">
+<line x1="40" y1="100" x2="300" y2="100" stroke="#b8b3aa" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="226" y="94" font-size="12" fill="#8a857d">Horizontale</text>
+<line x1="40" y1="100" x2="280" y2="40" stroke="#1d4e7a" stroke-width="2"/>
+<circle cx="280" cy="40" r="4" fill="#1d4e7a"/>
+<text x="230" y="38" font-size="12" fill="#1d4e7a" font-weight="700">höheres Objekt</text>
+<line x1="40" y1="100" x2="280" y2="160" stroke="#b44a2f" stroke-width="2"/>
+<circle cx="280" cy="160" r="4" fill="#b44a2f"/>
+<text x="230" y="170" font-size="12" fill="#b44a2f" font-weight="700">tieferes Objekt</text>
+<path d="M82,100 A42,42 0 0,0 80.75,89.81" fill="none" stroke="#1d4e7a" stroke-width="2.4"/>
+<text x="90" y="84" font-size="12.5" fill="#1d4e7a" font-weight="700">Höhenwinkel</text>
+<path d="M82,100 A42,42 0 0,1 80.75,110.19" fill="none" stroke="#b44a2f" stroke-width="2.4"/>
+<text x="90" y="125" font-size="12.5" fill="#b44a2f" font-weight="700">Tiefenwinkel</text>
+<circle cx="40" cy="100" r="4.5" fill="#2a4a6e"/>
+<text x="12" y="116" font-size="12" fill="#8a857d">Beobachter</text>
+</svg>`;
+
+const SVG_TWOOBS = `<svg class="fig" viewBox="0 0 262 262" width="262" role="img" aria-label="Zwei Hoehenwinkel von einem Beobachter auf einen aufsteigenden Ballon, massstabsgetreu 40 und 50 Grad">
+<line x1="30" y1="230" x2="178" y2="230" stroke="#2a4a6e" stroke-width="2"/>
+<line x1="150" y1="230" x2="150" y2="66" stroke="#2a4a6e" stroke-width="2"/>
+<line x1="30" y1="230" x2="150" y2="129.31" stroke="#2a4a6e" stroke-width="1.9"/>
+<line x1="30" y1="230" x2="150" y2="86.99" stroke="#2a4a6e" stroke-width="1.9"/>
+<path d="M76,230 A46,46 0 0,0 65.24,200.43" fill="none" stroke="#b07d0a" stroke-width="2.4"/>
+<text x="82" y="212" font-size="12" fill="#b07d0a" font-weight="700">40°</text>
+<path d="M94,230 A64,64 0 0,0 71.14,180.97" fill="none" stroke="#b44a2f" stroke-width="2.4"/>
+<text x="98" y="189" font-size="12" fill="#b44a2f" font-weight="700">50°</text>
+<circle cx="30" cy="230" r="4.5" fill="#2a4a6e"/>
+<text x="26" y="249" font-size="11.5" fill="#8a857d" font-weight="700">B</text>
+<circle cx="150" cy="230" r="3.5" fill="#2a4a6e"/>
+<text x="150" y="249" font-size="11.5" fill="#8a857d" font-weight="700" text-anchor="middle">A</text>
+<text x="89" y="249" font-size="11" fill="#8a857d" text-anchor="middle">d</text>
+<circle cx="150" cy="129.31" r="4" fill="#b07d0a"/>
+<text x="159" y="133" font-size="11.5" fill="#2a4a6e" font-weight="700">Ballon (1)</text>
+<circle cx="150" cy="86.99" r="4" fill="#b44a2f"/>
+<text x="159" y="90" font-size="11.5" fill="#2a4a6e" font-weight="700">Ballon (2)</text>
+<text x="134" y="184" font-size="11" fill="#2a4a6e" font-weight="700">h₁</text>
+<text x="134" y="110" font-size="11" fill="#2a4a6e" font-weight="700">h₂</text>
+</svg>`;
+
+const SVG_UNITCIRCLE = `<svg class="fig" viewBox="0 0 280 280" width="266" role="img" aria-label="Einheitskreis mit Winkel alpha und dem an der x-Achse gespiegelten Winkel beta, gleicher Cosinus">
+<line x1="20" y1="140" x2="262" y2="140" stroke="#b8b3aa" stroke-width="1.4"/>
+<line x1="140" y1="20" x2="140" y2="262" stroke="#b8b3aa" stroke-width="1.4"/>
+<text x="266" y="144" font-size="12" fill="#8a857d">x</text>
+<text x="146" y="26" font-size="12" fill="#8a857d">y</text>
+<circle cx="140" cy="140" r="110" fill="none" stroke="#2a4a6e" stroke-width="2"/>
+<line x1="210.71" y1="55.74" x2="210.71" y2="224.26" stroke="#9aa7bb" stroke-width="1.3" stroke-dasharray="4 4"/>
+<circle cx="210.71" cy="140" r="2.6" fill="#8a857d"/>
+<text x="215" y="152" font-size="10.5" fill="#8a857d">gleiches cos</text>
+<line x1="140" y1="140" x2="210.71" y2="55.74" stroke="#1d4e7a" stroke-width="2.4"/>
+<circle cx="210.71" cy="55.74" r="4" fill="#1d4e7a"/>
+<line x1="140" y1="140" x2="210.71" y2="224.26" stroke="#b44a2f" stroke-width="2.4"/>
+<circle cx="210.71" cy="224.26" r="4" fill="#b44a2f"/>
+<path d="M174,140 A34,34 0 0,0 161.86,113.96" fill="none" stroke="#1d4e7a" stroke-width="2.4"/>
+<text x="178" y="128" font-size="14" fill="#1d4e7a" font-weight="700">α</text>
+<path d="M174,140 A34,34 0 0,1 161.86,166.04" fill="none" stroke="#b44a2f" stroke-width="2.4"/>
+<text x="178" y="160" font-size="14" fill="#b44a2f" font-weight="700">β</text>
+</svg>`;
+
+const SVG_SENSOR = `<svg class="fig" viewBox="0 0 340 195" width="340" role="img" aria-label="Bewegungsmelder P, Wand mit E D C, Punkt B am Boden, Winkel alpha und beta, beta gleich 15,2 Grad">
+<line x1="170" y1="128.9" x2="288" y2="128.9" stroke="#2a4a6e" stroke-width="2"/>
+<line x1="250" y1="40" x2="250" y2="128.9" stroke="#2a4a6e" stroke-width="2"/>
+<line x1="40" y1="80" x2="250" y2="80" stroke="#b8b3aa" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="40" y1="80" x2="250" y2="40" stroke="#2a4a6e" stroke-width="1.9"/>
+<line x1="40" y1="80" x2="220" y2="128.9" stroke="#2a4a6e" stroke-width="1.9"/>
+<path d="M238,80 L238,68 L250,68" fill="none" stroke="#2a4a6e" stroke-width="1.4"/>
+<path d="M238,128.9 L238,116.9 L250,116.9" fill="none" stroke="#2a4a6e" stroke-width="1.4"/>
+<path d="M80,80 A40,40 0 0,1 78.6,90.49" fill="none" stroke="#b44a2f" stroke-width="2.4"/>
+<text x="86" y="100" font-size="11.5" fill="#b44a2f" font-weight="700">β = 15,2°</text>
+<path d="M98,80 A58,58 0 0,0 96.98,69.15" fill="none" stroke="#1d4e7a" stroke-width="2.4"/>
+<text x="104" y="68" font-size="13" fill="#1d4e7a" font-weight="700">α</text>
+<line x1="266" y1="80" x2="266" y2="128.9" stroke="#b44a2f" stroke-width="1.3"/>
+<line x1="262" y1="80" x2="270" y2="80" stroke="#b44a2f" stroke-width="1.3"/>
+<line x1="262" y1="128.9" x2="270" y2="128.9" stroke="#b44a2f" stroke-width="1.3"/>
+<text x="274" y="108" font-size="11.5" fill="#b44a2f" font-weight="700">CD</text>
+<circle cx="40" cy="80" r="4" fill="#2a4a6e"/>
+<text x="28" y="78" font-size="11.5" fill="#2a4a6e" font-weight="700">P</text>
+<text x="255" y="42" font-size="11.5" fill="#2a4a6e" font-weight="700">E</text>
+<text x="255" y="86" font-size="11.5" fill="#2a4a6e" font-weight="700">D</text>
+<text x="255" y="140" font-size="11.5" fill="#2a4a6e" font-weight="700">C</text>
+<circle cx="220" cy="128.9" r="3.5" fill="#2a4a6e"/>
+<text x="211" y="142" font-size="11.5" fill="#2a4a6e" font-weight="700">B</text>
+<text x="140" y="73" font-size="11.5" fill="#2a4a6e" font-weight="700" text-anchor="middle">PD = 7 m</text>
+<text x="234" y="152" font-size="11" fill="#2a4a6e" font-weight="700" text-anchor="middle">BC = 1 m</text>
+</svg>`;
+
+const THEORY = {
+
+  dreieck: { title:"Das rechtwinklige Dreieck", sections:[
+    { label:"Worum geht es", content:`
+      <div class="rule-box">Fast jede Trigonometrie-Aufgabe ist ein <b>rechtwinkliges Dreieck</b> (ein Winkel hat genau 90°). Du kennst zwei Stücke und suchst ein drittes. Die ganze Kunst: das passende Werkzeug wählen – <b>sin, cos oder tan</b>.</div>` },
+    { label:"Die drei Seiten – immer bezogen auf deinen Winkel α", content:`
+      ${SVG_TRIANGLE}<div class="figcap">HY liegt dem rechten Winkel gegenüber · GK liegt α gegenüber · AK liegt am Winkel α an.</div>
+      <div class="rule-box">
+        <b>HY</b> – Hypotenuse: die längste Seite, liegt dem <b>rechten Winkel</b> gegenüber (die schräge).<br>
+        <b>GK</b> – Gegenkathete: liegt deinem Winkel α <b>gegenüber</b>.<br>
+        <b>AK</b> – Ankathete: liegt <b>am</b> Winkel α an (berührt ihn).
+      </div>
+      <div class="warn-box"><b>Wichtig:</b> Welche Seite GK und welche AK ist, hängt davon ab, welchen Winkel du gerade betrachtest. Nur die Hypotenuse bleibt immer dieselbe.</div>` },
+    { label:"Die drei Grundformeln", content:`
+      <div class="formula-box">sin(α) = GK / HY<br>cos(α) = AK / HY<br>tan(α) = GK / AK</div>
+      <div class="rule-box">Eselsbrücke: <b>SOH – CAH – TOA</b> &nbsp;(<u>S</u>in = <u>O</u>pposite/GK über <u>H</u>YP, <u>C</u>os = <u>A</u>K über <u>H</u>YP, <u>T</u>an = <u>O</u>/GK über <u>A</u>K).</div>` },
+    { label:"Welche Funktion nehme ich?", content:`
+      <div class="rule-box">Schau, welche <b>zwei Seiten</b> in der Aufgabe vorkommen (gegeben + gesucht):<br>
+        GK &amp; HY → <span class="hl">sin</span><br>
+        AK &amp; HY → <span class="hl">cos</span><br>
+        GK &amp; AK → <span class="hl">tan</span></div>` },
+    { label:"Warum funktioniert das überhaupt", content:`
+      <div class="example-box">Bei einem festen Winkel α ist das Verhältnis der Seiten <b>immer gleich</b> – egal wie groß das Dreieck ist. Darum kann man aus dem Winkel auf das Seitenverhältnis schließen (und später umgekehrt). Genau das machen sin, cos, tan.</div>` },
+    { label:"Taschenrechner einstellen (Casio)", content:`
+      <div class="casio-box">1) Gradmodus: oben muss <b>D</b> bzw. DEG stehen (nicht R/RAD).<br>SHIFT → MODE/SETUP → Degree<br>2) Test: sin(30) muss <b>0.5</b> ergeben. Wenn nicht → umstellen.</div>` },
+    { label:"Beispiel", content:`
+      <div class="example-box"><div class="ex-label">Eine 5 m Leiter steht in 60° zum Boden. Wie hoch reicht sie?</div>
+        1) HY = 5 (Leiter), Winkel 60°, gesucht GK (Höhe)<br>
+        2) GK &amp; HY → <b>sin</b>: &nbsp; sin(60°) = h / 5<br>
+        3) umformen: h = 5 · sin(60°) = <span class="hl">4,33 m</span><br>
+        4) L = { 4,33 m }</div>` },
+  ]},
+
+  umkehr: { title:"Die Umkehrfunktion (arcsin · arccos · arctan)", sections:[
+    { label:"Die Kernidee", content:`
+      ${SVG_INVERSE}<div class="figcap">Vorwärts (sin): Winkel → Zahl. Rückwärts (arcsin): dieselbe Zahl → wieder der Winkel.</div>
+      <div class="rule-box">sin, cos, tan: du gibst einen <b>Winkel</b> ein und bekommst ein <b>Verhältnis</b> (eine Zahl) heraus.<br>→ sin(30°) = 0,5<br><br>
+      Die <b>Umkehrfunktion</b> macht es genau andersrum: du gibst das <b>Verhältnis</b> ein und bekommst den <b>Winkel</b> heraus.<br>→ arcsin(0,5) = 30°</div>` },
+    { label:"Vergleich, den du schon kennst", content:`
+      <div class="example-box">· 3 macht man mit · ÷ 3 rückgängig.<br>
+      x<sup>2</sup> macht man mit √ rückgängig.<br>
+      Genauso: <b>sin</b> macht man mit <b>arcsin</b> rückgängig.<br>
+      „arcsin“ spricht man Arkussinus. Am Taschenrechner steht dafür <b>sin<sup>-1</sup></b>.</div>` },
+    { label:"WANN brauche ich sie? (die wichtigste Frage)", content:`
+      <div class="rule-box">Frag dich nur eines: <b>Suche ich eine Seite oder einen Winkel?</b><br><br>
+        Seite gesucht → normale Funktion (sin/cos/tan), dann umformen.<br>
+        <b>Winkel gesucht → Umkehrfunktion (arc…).</b><br><br>
+        Merksatz: Steht im Ergebnis ein Winkel (α = …°), brauchst du <span class="hl">arcsin / arccos / arctan</span>.</div>` },
+    { label:"Die Formeln", content:`
+      <div class="formula-box">sin(α) = v &nbsp;→&nbsp; α = sin<sup>-1</sup>(v) = arcsin(v)<br>cos(α) = v &nbsp;→&nbsp; α = cos<sup>-1</sup>(v) = arccos(v)<br>tan(α) = v &nbsp;→&nbsp; α = tan<sup>-1</sup>(v) = arctan(v)</div>` },
+    { label:"WIE am Taschenrechner (Casio)", content:`
+      <div class="casio-box">arcsin: <b>SHIFT → sin → Zahl → =</b><br>
+      Beispiel arcsin(0,5): SHIFT sin 0.5 = &nbsp;→&nbsp; 30<br>
+      arccos: SHIFT → cos &nbsp;·&nbsp; arctan: SHIFT → tan<br>
+      (Modus muss <b>D</b> sein, sonst kommt Unsinn raus.)</div>` },
+    { label:"Ein komplettes Beispiel", content:`
+      <div class="example-box"><div class="ex-label">Seilbahn: 1350 m Seil (HY), 735 m Höhe (GK). Gesucht: Neigungswinkel α.</div>
+        1) GK &amp; HY → <b>sin</b><br>
+        2) sin(α) = 735 / 1350 = 0,5444<br>
+        3) Winkel gesucht → <b>Umkehrfunktion</b>: α = arcsin(0,5444)<br>
+        4) α = <span class="hl">32,98° ≈ 33°</span><br>
+        5) L = { 33° }</div>` },
+    { label:"Häufige Stolperstellen", content:`
+      <div class="warn-box"><b>Achtung:</b> arcsin und arccos brauchen Eingaben zwischen −1 und 1 (ein Sinus kann nie größer als 1 sein). arctan funktioniert für jede Zahl. Und immer: Modus auf <b>D</b>.</div>` },
+  ]},
+
+  steigung: { title:"Steigung & Gefälle", sections:[
+    { label:"Was heißt „18 % Steigung“", content:`
+      <div class="rule-box">Steigung in % = Höhe geteilt durch horizontale Entfernung = GK/AK = <b>tan(α)</b>.<br>
+        18 % bedeutet für die Rechnung: <b>k = 0,18</b> (Prozent durch 100).</div>` },
+    { label:"Die vier Standardfragen", content:`
+      <div class="formula-box">1) Steigungswinkel: &nbsp; α = arctan(k)<br>2) Höhenunterschied: &nbsp; h = s · sin(α)<br>3) horizontale Strecke: &nbsp; a = s · cos(α)<br>4) Verhältnis: &nbsp; 18 % = 18 : 100</div>` },
+    { label:"Strecke richtig zuordnen (Knackpunkt!)", content:`
+      ${SVG_SLOPE}<div class="figcap">Die gefahrene Strecke ist die Hypotenuse (die schräge Straße). Höhe = GK, horizontale Entfernung = AK.</div>
+      <div class="rule-box">„Strecke <b>entlang</b> der Straße / Seil / Rolltreppe“ = <span class="hl">HY</span><br>
+        „<b>horizontale</b> Entfernung“ = <span class="hl">AK</span><br>
+        „<b>Höhe</b> / Höhenunterschied“ = <span class="hl">GK</span></div>
+      <div class="warn-box"><b>Achtung:</b> Die Strecke, die das Fahrzeug fährt, ist die <b>Hypotenuse</b> (die schräge Straße) – nicht die horizontale Entfernung. Deshalb für die Höhe <b>sin</b> verwenden.</div>` },
+    { label:"Beispiel", content:`
+      <div class="example-box"><div class="ex-label">LKW, 18 % Steigung, fährt 1,8 km entlang.</div>
+        a) α = arctan(0,18) = <span class="hl">10,20°</span><br>
+        b) h = 1,8 · sin(10,20°) = <span class="hl">0,32 km</span><br>
+        c) bei 820 m: a = 820 · cos(10,20°) = <span class="hl">807,04 m</span><br>
+        d) Verhältnis: <span class="hl">18 : 100</span></div>` },
+  ]},
+
+  hoehe: { title:"Höhen- & Tiefenwinkel", sections:[
+    { label:"Definitionen (für die Erklärungsfrage)", content:`
+      ${SVG_ELEV}<div class="figcap">Beide Winkel werden von der Horizontalen aus gemessen: nach oben = Höhenwinkel, nach unten = Tiefenwinkel.</div>
+      <div class="rule-box"><b>Höhenwinkel:</b> der Winkel zwischen der Horizontalen (waagrechte Blickrichtung) und der Blickrichtung <b>nach oben</b> zu einem höher gelegenen Objekt.<br>
+        <b>Tiefenwinkel:</b> dasselbe, nur Blick <b>nach unten</b>.<br>
+        Beide werden immer <b>zur Horizontalen</b> gemessen.</div>
+      <div class="warn-box">Diesen Satz für die 1-Punkt-Frage am besten auswendig.</div>` },
+    { label:"Rechnen mit einem Winkel", content:`
+      <div class="formula-box">tan(Winkel) = Höhe / Entfernung &nbsp;→&nbsp; Höhe = Entfernung · tan(Winkel)</div>` },
+    { label:"„Welcher Punkt ist näher?“", content:`
+      <div class="rule-box"><b>Größerer Winkel = näheres Objekt</b> (steilere Blickrichtung). Kleinerer Winkel = weiter weg (flacher).</div>` },
+    { label:"Beispiel", content:`
+      <div class="example-box"><div class="ex-label">Aussichtsturm, 28 m vom Ufer (waagrecht), Punkt am Ufer unter Tiefenwinkel 65,5°. Turmhöhe?</div>
+        AK = 28, Winkel 65,5°, gesucht GK (Höhe) → <b>tan</b><br>
+        tan(65,5°) = h / 28 → h = 28 · tan(65,5°) = <span class="hl">61,4 m</span></div>` },
+  ]},
+
+  zwei: { title:"Zwei Beobachtungen", sections:[
+    { label:"Die Situation", content:`
+      ${SVG_TWOOBS}<div class="figcap">Gleicher Beobachter B, gleiche Entfernung d, zwei Winkel. h₁ und h₂ sind die beiden Höhen.</div>
+      <div class="rule-box">Gleicher Beobachter, gleiche Entfernung d, aber <b>zwei verschiedene Winkel</b> (z.&nbsp;B. der Ballon steigt). Gefragt: „Wie viel ist er gestiegen / wie groß ist der Unterschied?“</div>` },
+    { label:"Die Formel", content:`
+      <div class="formula-box">h<sub>1</sub> = d · tan(Winkel<sub>1</sub>)<br>h<sub>2</sub> = d · tan(Winkel<sub>2</sub>)<br>Unterschied = h<sub>2</sub> − h<sub>1</sub></div>` },
+    { label:"Der teuerste Fehler", content:`
+      <div class="warn-box"><b>Achtung:</b> Niemals den Winkel-Unterschied (z.&nbsp;B. 50° − 40°) in den tan stecken. <b>Erst beide Höhen einzeln rechnen, dann subtrahieren.</b></div>` },
+    { label:"Beispiel", content:`
+      <div class="example-box"><div class="ex-label">Ballon bei A, Beobachter B 200 m weg, erst 40°, dann 50°. Wie viel gestiegen?</div>
+        h<sub>1</sub> = 200 · tan(40°) = 167,82 m<br>
+        h<sub>2</sub> = 200 · tan(50°) = 238,35 m<br>
+        gestiegen = 238,35 − 167,82 = <span class="hl">70,5 m</span></div>` },
+  ]},
+
+  kreis: { title:"Der Einheitskreis", sections:[
+    { label:"Was ist sin und cos hier", content:`
+      ${SVG_UNITCIRCLE}<div class="figcap">α und β haben dieselbe x-Koordinate, also gleichen Cosinus. β entsteht durch Spiegeln an der x-Achse: β = 360° − α.</div>
+      <div class="rule-box">Kreis mit Radius 1. Ein Strahl zeigt unter dem Winkel α nach außen.<br>
+        <b>cos(α) = x-Koordinate</b> (waagrecht)<br>
+        <b>sin(α) = y-Koordinate</b> (senkrecht)</div>` },
+    { label:"Vorzeichen je Quadrant", content:`
+      <div class="rule-box">Q1 (0–90°): sin +, cos +<br>Q2 (90–180°): sin +, cos −<br>Q3 (180–270°): sin −, cos −<br>Q4 (270–360°): sin −, cos +</div>` },
+    { label:"Gleicher Funktionswert – anderer Winkel", content:`
+      <div class="formula-box">cos(β) = cos(α) &nbsp;→&nbsp; β = 360° − α &nbsp;(an der x-Achse spiegeln)<br>sin(β) = sin(α) &nbsp;→&nbsp; β = 180° − α &nbsp;(an der y-Achse spiegeln)</div>` },
+    { label:"Warum", content:`
+      <div class="example-box">cos ist die x-Koordinate. Spiegelst du den Strahl an der x-Achse nach unten, bleibt die x-Koordinate gleich → gleicher Cosinus, anderer Winkel. Das ist genau β = 360° − α.</div>` },
+    { label:"Beispiel", content:`
+      <div class="example-box"><div class="ex-label">α = 55°, gesucht β mit cos(β) = cos(α), β ≠ α</div>
+        β = 360° − 55° = <span class="hl">305°</span></div>` },
+  ]},
+
+  test: { title:"Dein 2BVK-Test – Schritt für Schritt", sections:[
+    { label:"Das Schema (bei jeder Aufgabe gleich)", content:`
+      <div class="rule-box">1) Skizze · 2) Seiten beschriften (HY/GK/AK) · 3) Funktion wählen · 4) Gleichung umformen · 5) Winkel? → Umkehrfunktion · 6) L = { … } mit Einheit</div>` },
+    { label:"Nr. 1 – Bewegungsmelder", content:`
+      ${SVG_SENSOR}<div class="figcap">Skizze (nicht maßstabsgetreu). α ist der Winkel bei P zwischen PD und PE. Für CD: tan(β) mit der waagrechten Strecke 6 m.</div>
+      <div class="example-box"><div class="ex-label">a) Winkel α mit cos(α) = PD/PE markieren</div>
+        cos = AK/HY → PD ist die Ankathete (waagrecht), PE die Hypotenuse. α ist der Winkel <b>bei P</b>, eingeschlossen von PD und PE.</div>
+      <div class="example-box"><div class="ex-label">b) β = 15,2°, PD = 7 m, BC = 1 m → CD berechnen</div>
+        waagrechte Strecke zum Fußpunkt = 7 − 1 = 6 m (AK), CD gesucht (GK) → <b>tan</b><br>
+        tan(15,2°) = CD / 6 → CD = 6 · tan(15,2°) = <span class="hl">1,63 m</span></div>` },
+    { label:"Nr. 2 – Welche Skizze stimmt nicht", content:`
+      <div class="example-box">G unter 52°, H unter 26,9°. Da 52° &gt; 26,9°, muss <b>G näher</b> beim Ballon sein (größerer Winkel = näher). Die Abbildung, die G weiter weg zeigt als H, beschreibt die Situation <b>nicht</b>.<br>
+        Begründung anschreiben: „… weil der größere Tiefenwinkel zum näheren Punkt gehört.“</div>` },
+    { label:"Nr. 3 – Heißluftballon (4 P)", content:`
+      ${SVG_TWOOBS}<div class="figcap">A = Aufstiegsort, B = Beobachter, d = 200 m. Beide Winkel (40°, 50°) liegen bei B an der Horizontalen.</div>
+      <div class="example-box"><div class="ex-label">a) Höhenwinkel erklären</div>
+        Winkel zwischen waagrechter Blickrichtung und Blick nach oben zum Objekt.</div>
+      <div class="example-box"><div class="ex-label">b) Skizze</div>
+        A links mit senkrechter Linie nach oben, B 200 m rechts. Beide Winkel (40° und 50°) <b>bei B</b>, gemessen von der waagrechten Linie BA. 50° gehört zur höheren Ballonposition.</div>
+      <div class="example-box"><div class="ex-label">c) Wie viel ist er gestiegen</div>
+        h<sub>1</sub> = 200 · tan(40°) = 167,82 m<br>
+        h<sub>2</sub> = 200 · tan(50°) = 238,35 m<br>
+        gestiegen = 238,35 − 167,82 = <span class="hl">70,5 m</span><br>
+        (Der häufige Fehler: nur 238,35 hinschreiben – das ist nur die zweite Höhe, nicht der Unterschied.)</div>` },
+    { label:"Nr. 4 – Einheitskreis (1 P)", content:`
+      ${SVG_UNITCIRCLE}<div class="figcap">β ist die Spiegelung von α an der x-Achse: β = 360° − α.</div>
+      <div class="example-box">β mit cos(β) = cos(α), β ≠ α: den Strahl von α an der x-Achse nach unten spiegeln → <b>β = 360° − α</b>.</div>` },
+    { label:"Nr. 5 – LKW Steigung (4 P)", content:`
+      ${SVG_SLOPE}<div class="figcap">Die 1,8 km fährt der LKW entlang der Straße = Hypotenuse. Höhe per sin, horizontale Strecke per cos.</div>
+      <div class="example-box"><div class="ex-label">18 % Steigung, fährt 1,8 km</div>
+        a) α = arctan(0,18) = <span class="hl">10,20°</span><br>
+        b) h = 1,8 · sin(10,20°) = <span class="hl">0,32 km</span><br>
+        c) bei 820 m: a = 820 · cos(10,20°) = <span class="hl">807,04 m</span><br>
+        d) Verhältnis: <span class="hl">18 : 100</span></div>` },
+  ]},
+};
+
+/* ════════════════════════════════════════════════
+   QUIZ-FRAGEN  (in aufsteigender Schwierigkeit)
+   type mc: opts + ans(Index) | type calc: answer + tolerance
+   ════════════════════════════════════════════════ */
+const Q = {
+
+  dreieck:[
+    {type:'mc',stufe:1,cat:'Seiten',q:'Welche Seite ist die Hypotenuse?',opts:['Die kürzeste Seite','Die dem rechten Winkel gegenüberliegende (längste) Seite','Die Seite am Winkel α','Eine beliebige Seite'],ans:1,expl:'Die Hypotenuse liegt dem rechten Winkel gegenüber und ist immer die längste Seite. Sie bleibt unabhängig vom betrachteten Winkel dieselbe.'},
+    {type:'mc',stufe:1,cat:'Funktion',q:'Du kennst Gegenkathete und Hypotenuse und suchst den Winkel. Welche Funktion verbindet GK und HY?',opts:['cos','tan','sin','keine'],ans:2,expl:'sin(α) = GK/HY. GK und HY → immer Sinus (SOH).'},
+    {type:'mc',stufe:2,cat:'Funktion',q:'Gegeben: Ankathete und Winkel α. Gesucht: die Hypotenuse. Welcher Ansatz stimmt?',opts:['sin(α) = AK/HY','cos(α) = AK/HY','tan(α) = HY/AK','sin(α) = HY/AK'],ans:1,expl:'cos verbindet AK und HY: cos(α) = AK/HY. Danach nach HY umformen: HY = AK / cos(α).'},
+    {type:'calc',stufe:2,cat:'Seite berechnen',q:'Eine 5 m lange Leiter steht in 65° zum Boden. Wie hoch reicht sie an der Wand? (in m)',answer:4.53,tolerance:0.05,expl:'HY = 5, Winkel 65°, gesucht Höhe (GK) → sin. sin(65°) = h/5 → h = 5 · sin(65°) = 4,53 m.'},
+    {type:'calc',stufe:3,cat:'Winkel berechnen',q:'Rechtwinkliges Dreieck: GK = 3, AK = 4. Wie groß ist der Winkel α (gegenüber GK)? (in °)',answer:36.87,tolerance:0.2,expl:'GK und AK → tan. tan(α) = 3/4 = 0,75. Winkel gesucht → Umkehrfunktion: α = arctan(0,75) = 36,87°.'},
+  ],
+
+  umkehr:[
+    {type:'mc',stufe:1,cat:'Idee',q:'Was macht die Umkehrfunktion arcsin?',opts:['Winkel rein, Verhältnis raus','Verhältnis rein, Winkel raus','Sie verdoppelt den Winkel','Sie rechnet in Prozent um'],ans:1,expl:'sin: Winkel → Verhältnis. arcsin macht es umgekehrt: Verhältnis → Winkel. arcsin(0,5) = 30°.'},
+    {type:'mc',stufe:1,cat:'Wann',q:'Du suchst einen WINKEL und kennst zwei Seiten. Was brauchst du?',opts:['Eine normale Funktion (sin/cos/tan)','Die Umkehrfunktion (arc…)','Den Satz des Pythagoras','Nichts, das geht nicht'],ans:1,expl:'Winkel gesucht → Umkehrfunktion. Merksatz: Steht im Ergebnis ein Winkel (α = …°), brauchst du arcsin/arccos/arctan.'},
+    {type:'calc',stufe:2,cat:'arcsin',q:'sin(α) = 0,5. Wie groß ist α? (in °)',answer:30,tolerance:0.5,expl:'Winkel gesucht → α = arcsin(0,5) = 30°. Casio: SHIFT sin 0.5 = .'},
+    {type:'calc',stufe:2,cat:'arctan',q:'tan(α) = 1,5. Wie groß ist α? (in °)',answer:56.31,tolerance:0.2,expl:'α = arctan(1,5) = 56,31°. Casio: SHIFT tan 1.5 = .'},
+    {type:'calc',stufe:3,cat:'Anwendung',q:'Seilbahn: 1350 m Seil (HY), 735 m Höhe (GK). Neigungswinkel? (in °)',answer:33,tolerance:0.6,expl:'GK & HY → sin. sin(α) = 735/1350 = 0,5444. Winkel gesucht → α = arcsin(0,5444) = 32,98° ≈ 33°.'},
+    {type:'mc',stufe:3,cat:'Grenzen',q:'Warum liefert arcsin(1,5) am Taschenrechner einen Fehler (Error)?',opts:['Der Taschenrechner ist kaputt','Ein Sinus liegt nur zwischen −1 und 1, 1,5 ist unmöglich','Man muss cos statt sin nehmen','Man muss durch 100 teilen'],ans:1,expl:'sin- und cos-Werte liegen immer zwischen −1 und 1. 1,5 kann kein Sinus sein, also gibt es keinen passenden Winkel. (tan dagegen geht für jede Zahl.)'},
+  ],
+
+  steigung:[
+    {type:'mc',stufe:1,cat:'Prozent',q:'„18 % Steigung“ – welche Zahl k setzt du in die Formel ein?',opts:['18','1,8','0,18','180'],ans:2,expl:'Prozent durch 100: 18 % = 0,18. Das ist k = tan(α).'},
+    {type:'mc',stufe:1,cat:'Formel',q:'Welche Formel liefert den Steigungswinkel?',opts:['α = sin(k)','α = arctan(k)','α = k · 100','α = tan(k)'],ans:1,expl:'k = tan(α), also umgekehrt α = arctan(k). Winkel gesucht → Umkehrfunktion.'},
+    {type:'calc',stufe:2,cat:'Winkel',q:'Steigung 18 %. Wie groß ist der Steigungswinkel? (in °)',answer:10.20,tolerance:0.1,expl:'α = arctan(0,18) = 10,20°.'},
+    {type:'calc',stufe:2,cat:'Höhe',q:'LKW fährt 1,8 km entlang einer 18 %-Strecke (α = 10,20°). Höhenunterschied? (in km)',answer:0.32,tolerance:0.02,expl:'„entlang“ = HY. Höhe (GK) → sin. h = 1,8 · sin(10,20°) = 0,32 km.'},
+    {type:'calc',stufe:3,cat:'Falle HY',q:'Rolltreppe: 87 m lang (entlang), überwindet 43,6 m Höhe. Steigungswinkel? (in °)',answer:30.08,tolerance:0.3,expl:'Falle: 87 m ist die Länge entlang = HY, nicht horizontal! Höhe = GK → sin. sin(α) = 43,6/87 → α = arcsin(0,5011) = 30,08°.'},
+    {type:'calc',stufe:3,cat:'Horizontal',q:'Bei α = 10,20° fährt das Auto 820 m entlang. Horizontale Strecke? (in m)',answer:807.04,tolerance:1.5,expl:'horizontal = AK → cos. a = 820 · cos(10,20°) = 807,04 m.'},
+  ],
+
+  hoehe:[
+    {type:'mc',stufe:1,cat:'Definition',q:'Der Höhenwinkel wird gemessen zwischen der Blickrichtung nach oben und …',opts:['der senkrechten Mauer','der Horizontalen (waagrecht)','dem Boden direkt darunter','der Sonne'],ans:1,expl:'Höhen- und Tiefenwinkel werden immer zur Horizontalen (waagrechte Blickrichtung) gemessen.'},
+    {type:'mc',stufe:1,cat:'Näher',q:'Zwei Orte: einer unter Tiefenwinkel 60°, einer unter 35°. Welcher ist näher?',opts:['Der unter 35°','Der unter 60°','Beide gleich weit','Nicht bestimmbar'],ans:1,expl:'Größerer Winkel = steilere Blickrichtung = näher. 60° > 35° → der unter 60° ist näher.'},
+    {type:'mc',stufe:2,cat:'Begriff',q:'Du stehst auf einem Turm und schaust zu einem Boot hinab. Der Winkel zur Waagrechten ist ein …',opts:['Höhenwinkel','Tiefenwinkel','rechter Winkel','Steigungswinkel'],ans:1,expl:'Blick nach unten → Tiefenwinkel.'},
+    {type:'calc',stufe:2,cat:'Höhe',q:'Turm, Beobachter 28 m entfernt (waagrecht), Spitze unter Höhenwinkel 65,5°. Turmhöhe? (in m)',answer:61.4,tolerance:0.5,expl:'AK = 28, Winkel 65,5°, gesucht Höhe (GK) → tan. tan(65,5°) = h/28 → h = 28 · tan(65,5°) = 61,4 m.'},
+    {type:'calc',stufe:3,cat:'Höhe',q:'Ballon bei A, Beobachter B 200 m entfernt, Höhenwinkel 40°. Höhe des Ballons? (in m)',answer:167.82,tolerance:1,expl:'tan(40°) = h/200 → h = 200 · tan(40°) = 167,82 m.'},
+  ],
+
+  zwei:[
+    {type:'mc',stufe:1,cat:'Ansatz',q:'Ballon, zwei Höhenwinkel 40° und 50°, Entfernung 200 m. Wie rechnest du, wie viel er gestiegen ist?',opts:['200 · tan(50° − 40°)','200 · tan(50°) − 200 · tan(40°)','200 · (50 − 40)','tan(200)'],ans:1,expl:'Erst beide Höhen einzeln, dann subtrahieren: 200·tan(50°) − 200·tan(40°). Nie den Winkel-Unterschied in den tan!'},
+    {type:'calc',stufe:2,cat:'Höhe 1',q:'Höhe h₁ bei 40°, Entfernung 200 m? (in m)',answer:167.82,tolerance:1,expl:'h₁ = 200 · tan(40°) = 167,82 m.'},
+    {type:'calc',stufe:2,cat:'Höhe 2',q:'Höhe h₂ bei 50°, Entfernung 200 m? (in m)',answer:238.35,tolerance:1,expl:'h₂ = 200 · tan(50°) = 238,35 m.'},
+    {type:'calc',stufe:3,cat:'Differenz',q:'Wie viel ist der Ballon gestiegen (Differenz aus h₂ und h₁)? (in m)',answer:70.5,tolerance:1.5,expl:'238,35 − 167,82 = 70,5 m. Das ist der gesuchte Unterschied.'},
+    {type:'calc',stufe:3,cat:'Anwendung',q:'Hubschrauber, 1,5 km entfernt, erst 46,4°, dann 52°. Wie viel gestiegen? (in km)',answer:0.34,tolerance:0.02,expl:'1,5·tan(52°) − 1,5·tan(46,4°) = 1,92 − 1,58 = 0,34 km.'},
+  ],
+
+  kreis:[
+    {type:'mc',stufe:1,cat:'Bedeutung',q:'Auf dem Einheitskreis ist cos(α) die …',opts:['y-Koordinate','x-Koordinate','Länge des Radius','der Winkel selbst'],ans:1,expl:'cos = x-Koordinate (waagrecht), sin = y-Koordinate (senkrecht).'},
+    {type:'mc',stufe:1,cat:'Trick cos',q:'cos(β) = cos(α), β ≠ α. Wie findest du β?',opts:['β = 180° − α','β = 360° − α','β = 90° − α','β = α + 90°'],ans:1,expl:'Gleicher Cosinus = gleiche x-Koordinate = Spiegelung an der x-Achse → β = 360° − α.'},
+    {type:'calc',stufe:2,cat:'cos',q:'α = 40°. Bestimme β mit cos(β) = cos(α), β ≠ α. (in °)',answer:320,tolerance:0.5,expl:'β = 360° − 40° = 320°.'},
+    {type:'calc',stufe:2,cat:'cos',q:'α = 110°. Bestimme β mit cos(β) = cos(α), β ≠ α. (in °)',answer:250,tolerance:0.5,expl:'β = 360° − 110° = 250°.'},
+    {type:'mc',stufe:3,cat:'Trick sin',q:'sin(β) = sin(α) mit α = 70°. Welcher Wert ist β?',opts:['290°','110°','250°','20°'],ans:1,expl:'Gleicher Sinus = gleiche y-Koordinate = Spiegelung an der y-Achse → β = 180° − 70° = 110°.'},
+  ],
+
+  exam:[
+    {type:'calc',cat:'Steigung',q:'Aufgabe 1a — Eine Autobahn-Auffahrt hat 9 % Steigung. Steigungswinkel? (in °)',answer:5.14,tolerance:0.1,expl:'α = arctan(0,09) = 5,14°.'},
+    {type:'calc',cat:'Steigung',q:'Aufgabe 1b — Bei 9 % (α = 5,14°) fährt ein Auto 1,2 km entlang. Höhenunterschied? (in km)',answer:0.11,tolerance:0.02,expl:'entlang = HY → Höhe per sin: h = 1,2 · sin(5,14°) = 0,108 km ≈ 0,11 km.'},
+    {type:'calc',cat:'Steigung',q:'Aufgabe 1c — Bei α = 5,14° fährt es 600 m entlang. Horizontale Strecke? (in m)',answer:597.6,tolerance:2,expl:'horizontal = AK → cos: a = 600 · cos(5,14°) = 597,6 m.'},
+    {type:'mc',cat:'Steigung',q:'Aufgabe 1d — 9 % als Verhältnis?',opts:['9 : 1','9 : 100','1 : 9','90 : 100'],ans:1,expl:'9 % = 9 : 100.'},
+    {type:'mc',cat:'Dreieck',q:'Aufgabe 2 — Du kennst AK und HY und suchst den Winkel. Welcher Weg ist richtig?',opts:['sin, dann arcsin','cos, dann arccos','tan, dann arctan','nur Pythagoras'],ans:1,expl:'AK & HY → cos. Winkel gesucht → Umkehrfunktion arccos.'},
+    {type:'calc',cat:'Dreieck',q:'Aufgabe 3 — Eine 4 m Leiter reicht bis 3,2 m Höhe an die Wand. Winkel zum Boden? (in °)',answer:53.13,tolerance:0.3,expl:'GK = 3,2, HY = 4 → sin. sin(α) = 3,2/4 = 0,8 → α = arcsin(0,8) = 53,13°.'},
+    {type:'calc',cat:'Einheitskreis',q:'Aufgabe 4 — α = 40°. β mit cos(β) = cos(α), β ≠ α? (in °)',answer:320,tolerance:0.5,expl:'β = 360° − 40° = 320°.'},
+    {type:'mc',cat:'Höhenwinkel',q:'Aufgabe 5 — „Höhenwinkel“ ist der Winkel zwischen …',opts:['zwei Mauern','der Horizontalen und dem Blick nach oben zum Objekt','Boden und Mauer','Sonne und Schatten'],ans:1,expl:'Höhenwinkel: zwischen waagrechter Blickrichtung und Blick nach oben zum Objekt.'},
+    {type:'calc',cat:'Höhenwinkel',q:'Aufgabe 6 — Ballon, Beobachter B 250 m entfernt, Höhenwinkel 30°. Höhe? (in m)',answer:144.3,tolerance:1.5,expl:'h = 250 · tan(30°) = 144,3 m.'},
+    {type:'calc',cat:'Zwei Winkel',q:'Aufgabe 7 — Derselbe Ballon später unter 48°. Höhe jetzt? (in m)',answer:277.6,tolerance:1.5,expl:'h = 250 · tan(48°) = 277,6 m.'},
+    {type:'calc',cat:'Zwei Winkel',q:'Aufgabe 8 — Wie viel ist der Ballon gestiegen? (in m)',answer:133.3,tolerance:1.5,expl:'277,6 − 144,3 = 133,3 m. Erst beide Höhen, dann subtrahieren.'},
+    {type:'mc',cat:'Begründung',q:'Aufgabe 9 — Zwei Orte unter Tiefenwinkeln 60° und 35°. Welcher ist näher?',opts:['Der unter 35°','Der unter 60°','Beide gleich','Nicht bestimmbar'],ans:1,expl:'Größerer Winkel = näher → der unter 60°.'},
+  ],
+};
+
+/* ════════════════════════════════════════════════
+   STATIONEN
+   ════════════════════════════════════════════════ */
+const TOPICS = [
+  {num:'01',label:'Das rechtwinklige Dreieck',desc:'GK, AK, HY und welche Funktion',theory:'dreieck',quiz:'dreieck'},
+  {num:'02',label:'Die Umkehrfunktion',desc:'arcsin, arccos, arctan – wann, warum, wie',theory:'umkehr',quiz:'umkehr'},
+  {num:'03',label:'Steigung & Gefälle',desc:'die 4-Punkte-Aufgabe (LKW)',theory:'steigung',quiz:'steigung'},
+  {num:'04',label:'Höhen- & Tiefenwinkel',desc:'erklären und einfach rechnen',theory:'hoehe',quiz:'hoehe'},
+  {num:'05',label:'Zwei Beobachtungen',desc:'wie viel ist der Ballon gestiegen',theory:'zwei',quiz:'zwei'},
+  {num:'06',label:'Der Einheitskreis',desc:'cos(β) = cos(α) und Co.',theory:'kreis',quiz:'kreis'},
+  {num:'07',label:'Dein 2BVK-Test, gelöst',desc:'alle 5 Aufgaben nach Schema',theory:'test',quiz:null},
+  {num:'TEST',label:'Finaler Gesamttest',desc:'12 Punkte, wie der echte – mit Note',mode:'exam',quiz:'exam'},
+];
+
+/* ════════════════════════════════════════════════
+   STATE + RENDER
+   ════════════════════════════════════════════════ */
+const app = document.getElementById('app');
+let state = { screen:'menu', topic:null, questions:[], currentQ:0, results:[], answered:false, mode:'quiz' };
+
+function render(){
+  if(state.screen==='menu') return renderMenu();
+  if(state.screen==='theory') return renderTheory();
+  if(state.screen==='examintro') return renderExamIntro();
+  if(state.screen==='quiz') return renderQuiz();
+  if(state.screen==='result') return renderResult();
+}
+
+function renderMenu(){
+  let h = `<div class="menu-header">
+    <div class="menu-eyebrow">Trigonometrie · SMÜP 5</div>
+    <h1>Lerntrainer</h1>
+    <p>Von Grund auf erklärt. Erst verstehen, dann üben.</p></div>
+    <div class="topic-list">`;
+  TOPICS.forEach((t,i)=>{
+    const exam = t.mode==='exam';
+    h += `<button class="topic-btn ${exam?'exam':''}" onclick="openTopic(${i})">
+      <span class="topic-num">${t.num}</span>
+      <span class="topic-txt"><span class="topic-label">${t.label}</span><span class="topic-desc">${t.desc}</span></span>
+      <span class="topic-arrow">›</span></button>`;
+  });
+  h += `</div>
+    <div class="tip-box"><b>So gehst du vor:</b> Station 1 bis 6 — jeweils zuerst die Theorie lesen, dann das Quiz (es wird Stufe für Stufe schwerer). Station 7 ist dein Test komplett vorgerechnet. Ganz am Ende: der finale Gesamttest.<br><br>
+    <b>Notenskala (12 Punkte):</b> ab 5,5 → 4 · ab 7,5 → 3 · ab 10 → 2 · ab 11 → 1.</div>`;
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function openTopic(i){
+  state.topic = TOPICS[i];
+  if(state.topic.mode==='exam'){ state.screen='examintro'; }
+  else { state.screen='theory'; }
+  render();
+}
+
+function renderTheory(){
+  const th = THEORY[state.topic.theory];
+  let h = `<div class="topbar">
+    <button class="btn btn-outline" style="padding:8px 14px" onclick="goMenu()">← Menü</button>
+    <div class="title">${th.title}</div></div>
+    <div class="theory-card">`;
+  th.sections.forEach(s=>{
+    h += `<div class="theory-section"><div class="theory-label">${s.label}</div>${s.content}</div>`;
+  });
+  h += `</div>`;
+  if(state.topic.quiz){
+    h += `<button class="btn btn-primary btn-full" onclick="startQuiz()">Quiz zu dieser Station starten</button>`;
+  } else {
+    h += `<button class="btn btn-primary btn-full" onclick="goMenu()">Zurück zum Menü</button>`;
+  }
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function renderExamIntro(){
+  let h = `<div class="topbar">
+    <button class="btn btn-outline" style="padding:8px 14px" onclick="goMenu()">← Menü</button>
+    <div class="title">Finaler Gesamttest</div></div>
+    <div class="theory-card">
+      <div class="theory-section"><div class="theory-label">Worauf du dich einstellst</div>
+        <div class="rule-box">12 Aufgaben, jede zählt <b>1 Punkt</b> – genau wie der echte Test aufgebaut: Steigung, Dreieck, Einheitskreis, Höhenwinkel, zwei Beobachtungen, Begründung.</div></div>
+      <div class="theory-section"><div class="theory-label">Notenskala</div>
+        <div class="formula-box">ab 11 P → Note 1<br>ab 10 P → Note 2<br>ab 7,5 P → Note 3<br>ab 5,5 P → Note 4<br>darunter → Note 5</div></div>
+      <div class="theory-section"><div class="theory-label">Tipp</div>
+        <div class="warn-box">Taschenrechner auf <b>D</b> (Test: sin(30) = 0,5). Rechne mit Zettel, tippe dann das Ergebnis ein. Am Ende siehst du genau, wo es gehakt hat.</div></div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="startQuiz()">Test starten</button>`;
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function startQuiz(){
+  state.mode = state.topic.mode==='exam' ? 'exam' : 'quiz';
+  state.questions = Q[state.topic.quiz].slice(); // Reihenfolge beibehalten (progressiv)
+  state.currentQ = 0; state.results = []; state.answered = false; state.screen='quiz';
+  render();
+}
+
+function score(){ return state.results.filter(Boolean).length; }
+
+function renderQuiz(){
+  const q = state.questions[state.currentQ];
+  const n = state.questions.length;
+  const p = Math.round((state.currentQ/n)*100);
+
+  let h = `<div class="quiz-header">
+    <button class="quiz-back" onclick="goMenu()">←</button>
+    <div class="quiz-info"><div class="quiz-topic">${state.topic.label}</div>
+    <div class="quiz-progress-text">${state.mode==='exam'?'Aufgabe':'Frage'} ${state.currentQ+1} von ${n}</div></div>
+    <div class="quiz-score">${score()}/${state.currentQ}</div></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>`;
+
+  h += `<div class="q-card">`;
+  if(state.mode!=='exam' && q.stufe){
+    const sc = q.stufe===1?'':(q.stufe===2?'s2':'s3');
+    const sl = q.stufe===1?'Stufe 1 · Grundlagen':(q.stufe===2?'Stufe 2 · Anwendung':'Stufe 3 · Prüfungsniveau');
+    h += `<span class="stufe-tag ${sc}">${sl}</span>`;
+  } else if(state.mode==='exam'){
+    h += `<span class="stufe-tag">${q.cat}</span>`;
+  }
+  if(q.type==='mc') h += renderMC(q);
+  else h += renderCalc(q);
+  h += `</div>`;
+
+  if(state.answered){
+    h += `<button class="btn btn-primary btn-full" style="margin-top:12px" onclick="nextQ()">${state.currentQ<n-1?'Weiter →':'Ergebnis anzeigen'}</button>`;
+  }
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function renderMC(q){
+  let h = `<div class="q-text">${q.q}</div><div class="mc-opts">`;
+  const L = ['A','B','C','D','E'];
+  q.opts.forEach((o,i)=>{
+    h += `<button class="mc-opt" id="mc${i}" onclick="checkMC(${i})" ${state.answered?'disabled':''}><span class="mc-letter">${L[i]}</span>${o}</button>`;
+  });
+  h += `</div><div id="mc-feedback"></div>`;
+  return h;
+}
+
+function checkMC(sel){
+  const q = state.questions[state.currentQ];
+  const ok = sel===q.ans;
+  state.results.push(ok); state.answered=true;
+  document.querySelectorAll('.mc-opt').forEach((el,i)=>{
+    el.disabled=true;
+    if(i===q.ans) el.className='mc-opt correct';
+    else if(i===sel && !ok) el.className='mc-opt wrong';
+    else el.className='mc-opt';
+  });
+  document.getElementById('mc-feedback').innerHTML =
+    `<div class="feedback ${ok?'ok':'err'}"><strong style="color:${ok?'var(--ok)':'var(--err)'}">${ok?'Richtig':'Falsch'}</strong><div class="expl">${q.expl}</div></div>`;
+  render();
+}
+
+function renderCalc(q){
+  let h = `<div class="q-text">${q.q}</div>`;
+  h += `<div class="calc-row"><span style="font-weight:700">=</span>
+    <input type="text" inputmode="decimal" class="calc-input" id="calc-in" placeholder="Zahl" autocomplete="off">
+    <button class="btn btn-primary" id="calc-btn" onclick="checkCalc()" disabled>Prüfen</button></div>
+    <div id="calc-feedback"></div>`;
+  setTimeout(()=>{
+    const inp=document.getElementById('calc-in');
+    if(inp){
+      inp.addEventListener('input',()=>{ document.getElementById('calc-btn').disabled = !inp.value; });
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter' && inp.value) checkCalc(); });
+    }
+  },40);
+  return h;
+}
+
+function checkCalc(){
+  const q = state.questions[state.currentQ];
+  const inp = document.getElementById('calc-in');
+  const v = parseFloat(inp.value.replace(',','.'));
+  const ok = !isNaN(v) && Math.abs(v-q.answer)<=(q.tolerance||0.01);
+  state.results.push(ok); state.answered=true;
+  inp.disabled=true; inp.className='calc-input '+(ok?'correct':'wrong');
+  document.getElementById('calc-btn').style.display='none';
+  const ansTxt = String(q.answer).replace('.',',');
+  document.getElementById('calc-feedback').innerHTML =
+    `<div class="feedback ${ok?'ok':'err'}"><strong style="color:${ok?'var(--ok)':'var(--err)'}">${ok?'Richtig':'Falsch — richtig wäre '+ansTxt}</strong><div class="expl">${q.expl}</div></div>`;
+  render();
+}
+
+function nextQ(){
+  if(state.currentQ < state.questions.length-1){ state.currentQ++; state.answered=false; }
+  else { state.screen='result'; }
+  render();
+}
+
+function goMenu(){ state.screen='menu'; render(); }
+
+function examGrade(pts){
+  if(pts>=11) return {n:'1',w:'Sehr gut',c:'#1d4e7a'};
+  if(pts>=10) return {n:'2',w:'Gut',c:'#2a6aa0'};
+  if(pts>=7.5) return {n:'3',w:'Befriedigend',c:'#b07d0a'};
+  if(pts>=5.5) return {n:'4',w:'Genügend',c:'#b4612f'};
+  return {n:'5',w:'Nicht genügend',c:'#b44a2f'};
+}
+
+function renderResult(){
+  const tot = state.questions.length;
+  const sc = score();
+  const pctVal = Math.round((sc/tot)*100);
+  let h = `<div class="result-card">`;
+
+  if(state.mode==='exam'){
+    const g = examGrade(sc);
+    h += `<div class="result-grade-num" style="color:${g.c}">${g.n}</div>
+      <div class="result-grade-word" style="color:${g.c}">${g.w}</div>
+      <div class="result-pts">${sc} / 12 Punkte</div>
+      <div class="result-sub">${pctVal} % richtig</div>
+      <div class="result-bar"><div class="result-bar-fill" style="width:${pctVal}%;background:${g.c}"></div></div>`;
+  } else {
+    const col = pctVal>=80?'#1d4e7a':(pctVal>=50?'#b07d0a':'#b44a2f');
+    h += `<div class="result-pts" style="margin-top:4px;font-size:2.4em;color:${col}">${sc} / ${tot}</div>
+      <div class="result-sub">richtig beantwortet</div>
+      <div class="result-bar"><div class="result-bar-fill" style="width:${pctVal}%;background:${col}"></div></div>`;
+  }
+  h += `<div class="result-dots">`;
+  state.results.forEach((r,i)=>{ h += `<div class="result-dot ${r?'ok':'err'}">${i+1}</div>`; });
+  h += `</div></div>`;
+
+  // Schwachstellen / wo bist du stehengeblieben
+  const wrong = [];
+  state.results.forEach((r,i)=>{ if(!r) wrong.push({i:i+1, q:state.questions[i]}); });
+
+  if(wrong.length===0){
+    h += `<div class="weak-box"><div class="weak-good">Alles richtig. Genau so sieht „bereit für die SMÜP“ aus.</div></div>`;
+  } else {
+    h += `<div class="weak-box"><h3>Hier ist es gehakt</h3><ul>`;
+    wrong.forEach(w=>{
+      const tag = state.mode==='exam' ? w.q.cat : ('Stufe '+w.q.stufe+' · '+w.q.cat);
+      h += `<li><b>${state.mode==='exam'?'Aufgabe':'Frage'} ${w.i}</b> — ${tag}</li>`;
+    });
+    h += `</ul></div>`;
+    if(state.mode!=='exam'){
+      // höchste fehlerfreie Stufe
+      let maxClean = 0;
+      for(let s=1;s<=3;s++){
+        const all = state.questions.map((q,idx)=>({q,idx})).filter(x=>x.q.stufe===s);
+        if(all.length && all.every(x=>state.results[x.idx])) maxClean=s;
+      }
+      const msg = maxClean>=2 ? `Bis Stufe ${maxClean} sitzt es sicher. Schau dir die Erklärungen bei den falschen Fragen oben an und mach das Quiz dann nochmal.` : `Lies die Theorie dieser Station nochmal in Ruhe und mach das Quiz danach erneut – du schaffst das.`;
+      h += `<div class="scale-box">${msg}</div>`;
+    } else {
+      h += `<div class="scale-box"><b>Nächster Schritt:</b> Geh zu den oben genannten Stationen zurück, lies die Theorie und mach das Quiz dort. Dann diesen Test nochmal — die Punkte kommen.<br><br><b>Notenskala:</b> ab 5,5 → 4 · ab 7,5 → 3 · ab 10 → 2 · ab 11 → 1.</div>`;
+    }
+  }
+
+  h += `<div class="result-btns">
+    <button class="btn btn-primary" onclick="retry()">Nochmal</button>
+    <button class="btn btn-outline" onclick="goMenu()">Menü</button></div>`;
+  app.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function retry(){
+  state.questions = Q[state.topic.quiz].slice();
+  state.currentQ=0; state.results=[]; state.answered=false; state.screen='quiz';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
